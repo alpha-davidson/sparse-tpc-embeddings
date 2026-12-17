@@ -61,11 +61,6 @@ TASKS = {
 }
 
 
-def same_experiment(a, b):
-    """True if two tasks are label variants of the same events (e.g. O16-2 and O16-3)."""
-    return TASKS[a].folder == TASKS[b].folder
-
-
 @dataclass
 class Event:
     points: np.ndarray  # (N, 4): x, y, z, charge

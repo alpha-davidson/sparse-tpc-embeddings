@@ -2,13 +2,15 @@
 
 For each fold, the encoder is trained on its source task with that fold held
 out, or randomly initialized for ``--source random``. It is then frozen, and
-linear and RBF probes are fit on its embeddings of every evaluation task:
+linear and RBF probes are fit on its embeddings of every evaluation task.
 
-* within-experiment (evaluation task uses the same events as the source task,
-  e.g. O16-2 -> O16-3): the probe trains on the fold's training + validation
-  events and is tested on the fold's held-out events;
-* otherwise: a stratified 80/20 split of the evaluation dataset, seeded per
-  fold, with input scaling computed from the 80% part.
+Every evaluation task uses the same five-fold split of its own dataset: in
+fold i, the probe (and the input scaling) uses the fold's training +
+validation events and is tested on fold i's held-out events. When the
+evaluation task shares events with the source task (e.g. O16-2 -> O16-3),
+these are exactly the events the encoder was trained and tested on, so the
+encoder never sees the probe's test events. Every encoder is therefore scored
+on the same test events for a given task.
 
 Results go to ``<out>/<arch>/<source>/results.json``; ``scripts/make_tables.py``
 turns them into Tables 3-5.
@@ -24,10 +26,9 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sklearn.model_selection import train_test_split
 
 from sparse_tpc import seed_everything
-from sparse_tpc.datasets import TASKS, kfold_split, load_folder, same_experiment, scaling_constants
+from sparse_tpc.datasets import TASKS, kfold_split, load_folder, scaling_constants
 from sparse_tpc.encoders import EventEncoder
 from sparse_tpc.probes import extract, probe
 from sparse_tpc.training import TrainConfig, evaluate, train_encoder
@@ -114,19 +115,10 @@ def main():
 
         for name in args.eval:
             task = TASKS[name]
-            if trained and same_experiment(args.source, name):
-                scaling = scaling_constants(train + val, task.detector)
-                X_tr, y_tr = extract(encoder, train + val, task, scaling, args.batch_size)
-                X_te, y_te = extract(encoder, test, task, scaling, args.batch_size)
-            else:
-                events = events_of(name)
-                labels = np.array([task.label(e.raw_label) for e in events])
-                tr_idx, te_idx = train_test_split(
-                    np.arange(len(events)), test_size=0.2, stratify=labels, random_state=args.seed + fold
-                )
-                scaling = scaling_constants([events[i] for i in tr_idx], task.detector)
-                X, y = extract(encoder, events, task, scaling, args.batch_size)
-                X_tr, y_tr, X_te, y_te = X[tr_idx], y[tr_idx], X[te_idx], y[te_idx]
+            ev_train, ev_val, ev_test = kfold_split(events_of(name), fold, args.k, seed=args.seed)
+            scaling = scaling_constants(ev_train + ev_val, task.detector)
+            X_tr, y_tr = extract(encoder, ev_train + ev_val, task, scaling, args.batch_size)
+            X_te, y_te = extract(encoder, ev_test, task, scaling, args.batch_size)
 
             fold_result["eval"][name] = probe(X_tr, y_tr, X_te, y_te)
             r = fold_result["eval"][name]

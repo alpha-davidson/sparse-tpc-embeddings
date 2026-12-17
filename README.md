@@ -21,7 +21,7 @@ Each encoder maps a variable-length TPC event (hit positions and charges) to a 5
 * **ResNet14**: a sparse convolutional ResNet over a 0.05 mm voxel grid.
 * **PointNet-style encoder**: a shared per-point MLP followed by global max pooling, implemented with Minkowski Engine sparse tensors so events keep their variable length.
 
-Each architecture is either trained on a simple source task (²⁰Mg proton vs. alpha, or ¹⁶O 0–2 vs. 3–5 tracks) or left randomly initialized. It is then frozen, and linear and RBF support vector machines (SVMs) are trained on its embeddings for downstream tasks. These tasks fall into three groups: within the same experiment (Table 3), in another experiment on the same detector (Table 4), and on the other detector (Table 5). Every encoder is trained five times with five-fold cross-validation.
+Each architecture is either trained on a simple source task (²⁰Mg proton vs. alpha, or ¹⁶O 0–2 vs. 3–5 tracks) or left randomly initialized. It is then frozen, and linear and RBF support vector machines (SVMs) are trained on its embeddings for downstream tasks. These tasks fall into three groups: within the same experiment (Table 3), in another experiment on the same detector (Table 4), and on the other detector (Table 5). Every encoder is trained five times with five-fold cross-validation, and every probe uses the same five folds of its evaluation dataset, so all encoders are tested on the same events for a given task.
 
 ## Contents
 
@@ -138,7 +138,7 @@ The paper's conclusions hold in the rerun: the PointNet-style encoder beats ResN
 
 ### Notes
 
-* Training on a GPU is not bit-for-bit deterministic, so retrained encoders give slightly different numbers from the paper. Random encoders are reproduced exactly from their seeds. With the paper's saved fold-0 checkpoints, this code reproduces the paper's probe results exactly for 15 of 24 encoder–task pairs. The rest differ by at most 0.004 (one or two test events), which we have not traced further.
+* Training on a GPU is not bit-for-bit deterministic, so retrained encoders give slightly different numbers from the paper. Random encoders are rebuilt exactly from their seeds, but their probe results can still differ by a few test events between GPU models. With the paper's saved fold-0 checkpoints, this code reproduces the paper's probe results exactly for 15 of 24 encoder–task pairs. The rest differ by at most 0.004 (one or two test events), which we have not traced further.
 * Input scaling (charge range and the GADGET II drift-axis standardization) is computed only from training and validation events, never from the events a probe is tested on.
 
 ## Acknowledgements

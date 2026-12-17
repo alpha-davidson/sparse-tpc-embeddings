@@ -14,8 +14,6 @@ from pathlib import Path
 
 import numpy as np
 
-from sparse_tpc.datasets import same_experiment
-
 # (table title, [(evaluation task, encoder-training source), ...])
 TABLES = [
     ("Table 3: within-experiment", [("Mg20-3", "Mg20-2"), ("O16-3", "O16-2")]),
@@ -98,10 +96,9 @@ def main():
             print(f"\n**{evaluation}** (trained encoders: {source})\n")
             print(header)
             print(rule)
-            # Naive baseline: from the fold test sets when within-experiment,
-            # otherwise from the 80/20 split (identical for every encoder).
-            within = same_experiment(source, evaluation)
-            naive_src = runs.get(("resnet", source if within else "random"))
+            # Naive baseline: the same five folds for every encoder, so take it
+            # from any run.
+            naive_src = runs.get(("resnet", "random"))
             naive = [("naive", "accuracy"), ("naive", "macro_f1"), ("naive", "accuracy"), ("naive", "macro_f1")]
             paper = PAPER.get((evaluation, "naive")) if args.compare else None
             print(row("Naive baseline", naive_src, evaluation, paper, naive))
