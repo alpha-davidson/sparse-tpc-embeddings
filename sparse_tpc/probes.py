@@ -20,6 +20,30 @@ def extract(encoder, events, task, scaling, batch_size=128):
     return np.concatenate(embeddings), np.array(labels)
 
 
+@torch.no_grad()
+def recalibrate_batchnorm(encoder, events, task, scaling, batch_size=128):
+    """Replace the BatchNorm running statistics with averages over these events.
+
+    A randomly initialized encoder keeps BatchNorm's default statistics
+    (mean 0, variance 1), which do not match real events. Running the events
+    through the network in training mode, with no optimizer, updates only
+    those statistics; the weights stay as initialized.
+    """
+    for m in encoder.net.modules():
+        if isinstance(m, torch.nn.modules.batchnorm._BatchNorm):
+            m.reset_running_stats()
+            m.momentum = None  # average over all batches equally
+    encoder.net.train()
+    for m in encoder.net.modules():
+        if isinstance(m, torch.nn.Dropout):
+            m.eval()
+    for start in range(0, len(events), batch_size):
+        batch = events[start:start + batch_size]
+        coords, feats = zip(*(encoder.featurize(e.points, scaling, task.detector) for e in batch))
+        encoder.embed(encoder.to_input(coords, feats))
+    encoder.net.eval()
+
+
 def _scores(y_true, y_pred):
     return {
         "accuracy": float(accuracy_score(y_true, y_pred)),

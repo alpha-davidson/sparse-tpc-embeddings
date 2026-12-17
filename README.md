@@ -112,6 +112,7 @@ On one GPU, the ²⁰Mg-trained ResNet14 takes about 7 hours and the ²⁰Mg-tra
 
 * Training on a GPU is not bit-for-bit deterministic, so retrained encoders give slightly different numbers from the paper. Probe results can also differ by a few test events between GPU models, even for random encoders, which are rebuilt exactly from their seeds.
 * Input scaling (charge range and the GADGET II drift-axis standardization) is computed only from training and validation events, never from the events a probe is tested on.
+* Random encoders have their BatchNorm statistics recalibrated on each evaluation task's probe-training events (no labels, no weight updates); without this, BatchNorm keeps its default statistics and does nothing. The arXiv v2 paper and release v2.0.0 used the default statistics. The saved `models/fold<i>.pt` of a random encoder holds its weights before recalibration; the recalibrated statistics for each evaluation task are saved as `models/fold<i>_batchnorm_<task>.pt`. To rebuild a recalibrated encoder, load both: `net.load_state_dict(torch.load(weights))`, then `net.load_state_dict(torch.load(stats), strict=False)`.
 
 ## Direct-feature baseline
 
