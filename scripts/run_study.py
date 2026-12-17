@@ -3,6 +3,9 @@
 For each fold, the encoder is trained on its source task with that fold held
 out, or randomly initialized for ``--source random``. It is then frozen, and
 linear and RBF probes are fit on its embeddings of every evaluation task.
+A random encoder's BatchNorm layers still hold their default statistics
+(mean 0, variance 1), so before each evaluation task they are replaced with
+averages over that task's probe-training events; the weights stay random.
 
 Every evaluation task uses the same five-fold split of its own dataset: in
 fold i, the probe (and the input scaling) uses the fold's training +
@@ -30,7 +33,7 @@ import torch
 from sparse_tpc import seed_everything
 from sparse_tpc.datasets import TASKS, kfold_split, load_folder, scaling_constants
 from sparse_tpc.encoders import EventEncoder
-from sparse_tpc.probes import extract, probe
+from sparse_tpc.probes import extract, probe, recalibrate_batchnorm
 from sparse_tpc.training import TrainConfig, evaluate, train_encoder
 
 EVAL_TASKS = ["Mg20-3", "Mg21-3", "O16-3", "B10-2"]
@@ -117,6 +120,8 @@ def main():
             task = TASKS[name]
             ev_train, ev_val, ev_test = kfold_split(events_of(name), fold, args.k, seed=args.seed)
             scaling = scaling_constants(ev_train + ev_val, task.detector)
+            if not trained:
+                recalibrate_batchnorm(encoder, ev_train + ev_val, task, scaling, args.batch_size)
             X_tr, y_tr = extract(encoder, ev_train + ev_val, task, scaling, args.batch_size)
             X_te, y_te = extract(encoder, ev_test, task, scaling, args.batch_size)
 
