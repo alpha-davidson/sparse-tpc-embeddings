@@ -141,6 +141,22 @@ The paper's conclusions hold in the rerun: the PointNet-style encoder beats ResN
 * Training on a GPU is not bit-for-bit deterministic, so retrained encoders give slightly different numbers from the paper. Random encoders are reproduced exactly from their seeds. With the paper's saved fold-0 checkpoints, this code reproduces the paper's probe results exactly for 15 of 24 encoder–task pairs. The rest differ by at most 0.004 (one or two test events), which we have not traced further.
 * Input scaling (charge range and the GADGET II drift-axis standardization) is computed only from training and validation events, never from the events a probe is tested on.
 
+## Direct-feature baseline
+
+The same linear and RBF SVMs used for embeddings can instead be fit on two
+quantities from each point cloud: the number of recorded hits and the sum of
+their recorded charges. No encoder, track reconstruction, or GPU is needed.
+
+```bash
+python scripts/run_direct_baseline.py --data-root "$DATA_DIR" --out runs/direct-baseline
+```
+
+The script uses five stratified folds per task (seed 28). For each fold,
+the two features are standardized with the training events' means and
+standard deviations. The majority-class reference uses the same split.
+It writes accuracy and macro-F1 for each fold (`per_fold_results.csv`)
+and their means and standard deviations (`summary_results.csv`).
+
 ## Acknowledgements
 
 We thank the GADGET and AT-TPC collaborations for their efforts in collecting and providing the experimental data used in this work.
