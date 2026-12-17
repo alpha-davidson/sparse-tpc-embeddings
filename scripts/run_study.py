@@ -122,6 +122,9 @@ def main():
             scaling = scaling_constants(ev_train + ev_val, task.detector)
             if not trained:
                 recalibrate_batchnorm(encoder, ev_train + ev_val, task, scaling, args.batch_size)
+                # Save the recalibrated statistics; load them over fold{fold}.pt with strict=False.
+                stats = {k: v for k, v in encoder.net.state_dict().items() if "running_" in k}
+                torch.save(stats, out / "models" / f"fold{fold}_batchnorm_{name}.pt")
             X_tr, y_tr = extract(encoder, ev_train + ev_val, task, scaling, args.batch_size)
             X_te, y_te = extract(encoder, ev_test, task, scaling, args.batch_size)
 
