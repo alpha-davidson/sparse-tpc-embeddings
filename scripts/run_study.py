@@ -39,8 +39,6 @@ from sparse_tpc.training import TrainConfig, evaluate, train_encoder
 EVAL_TASKS = ["Mg20-3", "Mg21-3", "O16-3", "B10-2"]
 
 # Table 6: architecture-specific settings.
-DEFAULT_LR = {("resnet", "Mg20-2"): 5e-4, ("resnet", "O16-2"): 5e-4,
-              ("pointnet", "Mg20-2"): 5e-6, ("pointnet", "O16-2"): 5e-4}
 ARCH_SETTINGS = {
     "resnet": dict(grad_clip=1.0, translation_range=0.9, drop_last=False),
     "pointnet": dict(grad_clip=0.0, translation_range=0.0, drop_last=True),
@@ -58,7 +56,7 @@ def parse_args():
     p.add_argument("--k", type=int, default=5, help="number of folds")
     p.add_argument("--folds", type=int, nargs="+", help="run only these folds (default: all)")
     p.add_argument("--seed", type=int, default=28, help="split seed; fold i also seeds training with seed + i")
-    p.add_argument("--lr", type=float, help="initial learning rate (default: Table 6)")
+    p.add_argument("--lr", type=float, default=5e-4, help="initial learning rate")
     p.add_argument("--max-epochs", type=int, default=200)
     p.add_argument("--batch-size", type=int, default=128)
     p.add_argument("--num-workers", type=int, default=1)
@@ -80,7 +78,7 @@ def main():
 
     settings = ARCH_SETTINGS[args.arch]
     cfg = TrainConfig(
-        lr=args.lr or DEFAULT_LR.get((args.arch, args.source), 5e-4),
+        lr=args.lr,
         batch_size=args.batch_size,
         max_epochs=args.max_epochs,
         grad_clip=settings["grad_clip"],

@@ -103,7 +103,7 @@ python scripts/plot_pca.py runs/study --eval Mg21-3 --fold 3 --out fig6.pdf
 * `ReduceLROnPlateau` on the validation loss: factor 0.1, patience 10, relative threshold 10⁻³, minimum learning rate 5 × 10⁻⁸.
 * At most 200 epochs, with early stopping after 30 epochs without improvement. The checkpoint with the lowest validation loss is kept.
 * A weighted training sampler.
-* Initial learning rate 5 × 10⁻⁴, except 5 × 10⁻⁶ for the PointNet-style encoder trained on ²⁰Mg.
+* Initial learning rate 5 × 10⁻⁴ for every encoder. The arXiv v2 paper and release v2.0.0 used 5 × 10⁻⁶ for the PointNet-style encoder trained on ²⁰Mg.
 * ResNet14 and shallow CNN only: gradient clipping at norm 1.0, and a random translation of each training event by up to 0.9 mm per axis.
 * Fold *i* uses split seed 28 and training seed 28 + *i*.
 
