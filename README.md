@@ -107,7 +107,7 @@ python scripts/plot_pca.py runs/study --eval Mg21-3 --fold 3 --out fig6.pdf
 * ResNet14 and shallow CNN only: gradient clipping at norm 1.0, and a random translation of each training event by up to 0.9 mm per axis.
 * Fold *i* uses split seed 28 and training seed 28 + *i*.
 
-On one GPU, the ²⁰Mg-trained ResNet14 takes about 7 hours and the ²⁰Mg-trained PointNet-style encoder about 2 hours. The other four encoders take 10–45 minutes each.
+On one GPU, the ²⁰Mg-trained ResNet14 takes about 7 hours, and the ²⁰Mg-trained shallow CNN and PointNet-style encoder about 2 hours each. The other six encoders take 10–45 minutes each.
 
 ### Notes
 
