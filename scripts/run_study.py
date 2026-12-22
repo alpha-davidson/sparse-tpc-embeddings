@@ -44,12 +44,13 @@ DEFAULT_LR = {("resnet", "Mg20-2"): 5e-4, ("resnet", "O16-2"): 5e-4,
 ARCH_SETTINGS = {
     "resnet": dict(grad_clip=1.0, translation_range=0.9, drop_last=False),
     "pointnet": dict(grad_clip=0.0, translation_range=0.0, drop_last=True),
+    "shallow_cnn": dict(grad_clip=1.0, translation_range=0.9, drop_last=False),  # same as resnet
 }
 
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--arch", required=True, choices=["resnet", "pointnet"])
+    p.add_argument("--arch", required=True, choices=["resnet", "pointnet", "shallow_cnn"])
     p.add_argument("--source", required=True, choices=["Mg20-2", "O16-2", "random"])
     p.add_argument("--eval", nargs="+", default=EVAL_TASKS, choices=EVAL_TASKS, help="evaluation tasks")
     p.add_argument("--data-root", required=True, help="folder containing the dataset folders")

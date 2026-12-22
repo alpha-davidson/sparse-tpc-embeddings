@@ -2,12 +2,13 @@
 #SBATCH --job-name=tpc-study
 #SBATCH --gpus=1
 #SBATCH --mem=32g
-#SBATCH --array=0-5
+#SBATCH --array=0-8
 #SBATCH --output=study-%A_%a.out
 #
 # Run every encoder of the paper as a Slurm array job, one GPU per encoder:
-#   0 ResNet / Mg20-2    1 ResNet / O16-2    2 ResNet / random
-#   3 PointNet / Mg20-2  4 PointNet / O16-2  5 PointNet / random
+#   0 ResNet / Mg20-2       1 ResNet / O16-2       2 ResNet / random
+#   3 Shallow CNN / Mg20-2  4 Shallow CNN / O16-2  5 Shallow CNN / random
+#   6 PointNet / Mg20-2     7 PointNet / O16-2     8 PointNet / random
 # Each job trains (or initializes) five encoders and probes them on all four
 # evaluation tasks. Then build the tables and figures:
 #   python scripts/make_tables.py $OUT --compare
@@ -20,8 +21,8 @@ set -euo pipefail
 
 : "${DATA_DIR:?set DATA_DIR to the folder holding the dataset folders}"
 OUT=${OUT:-runs/study}
-ARCHS=(resnet resnet resnet pointnet pointnet pointnet)
-SOURCES=(Mg20-2 O16-2 random Mg20-2 O16-2 random)
+ARCHS=(resnet resnet resnet shallow_cnn shallow_cnn shallow_cnn pointnet pointnet pointnet)
+SOURCES=(Mg20-2 O16-2 random Mg20-2 O16-2 random Mg20-2 O16-2 random)
 i=${SLURM_ARRAY_TASK_ID:-0}
 
 python scripts/run_study.py --arch "${ARCHS[$i]}" --source "${SOURCES[$i]}" \

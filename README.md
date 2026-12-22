@@ -19,6 +19,7 @@ git checkout v1.0.0
 Each encoder maps a variable-length TPC event (hit positions and charges) to a 512-dimensional embedding:
 
 * **ResNet14**: a sparse convolutional ResNet over a 0.05 mm voxel grid.
+* **Shallow CNN**: three strided sparse convolutions over a 1 mm voxel grid.
 * **PointNet-style encoder**: a shared per-point MLP followed by global max pooling, implemented with Minkowski Engine sparse tensors so events keep their variable length.
 
 Each architecture is either trained on a simple source task (²⁰Mg proton vs. alpha, or ¹⁶O 0–2 vs. 3–5 tracks) or left randomly initialized. It is then frozen, and linear and RBF support vector machines (SVMs) are trained on its embeddings for downstream tasks. These tasks fall into three groups: within the same experiment (Table 3), in another experiment on the same detector (Table 4), and on the other detector (Table 5). Every encoder is trained five times with five-fold cross-validation, and every probe uses the same five folds of its evaluation dataset, so all encoders are tested on the same events for a given task.
@@ -28,14 +29,14 @@ Each architecture is either trained on a simple source task (²⁰Mg proton vs. 
 | Path | Purpose | Paper |
 | --- | --- | --- |
 | `sparse_tpc/datasets.py` | Tasks and labels, five-fold splits, input scaling | §III.1, Table 2 |
-| `sparse_tpc/resnet.py`, `sparse_tpc/pointnet.py` | The two encoders | §III.2, Figs. 3–4 |
+| `sparse_tpc/resnet.py`, `sparse_tpc/shallow_cnn.py`, `sparse_tpc/pointnet.py` | The three encoders | §III.2, Figs. 3–4 |
 | `sparse_tpc/encoders.py` | Turns events into network inputs for each architecture | §III.2 |
 | `sparse_tpc/training.py` | Source-task training | Appendix A, Table 6 |
 | `sparse_tpc/probes.py` | Embedding extraction, linear and RBF SVM probes, naive baseline | §III.3 |
 | `scripts/run_study.py` | Trains or initializes one encoder in five folds and probes all tasks | Tables 3–5 |
 | `scripts/make_tables.py` | Builds Tables 3–5 from the results, optionally next to the paper's values | Tables 3–5 |
 | `scripts/plot_pca.py` | PCA views of the embeddings | Figs. 5–6 |
-| `slurm/run_study.sh` | Runs all six encoders as a Slurm array job | |
+| `slurm/run_study.sh` | Runs all nine encoders as a Slurm array job | |
 
 ## Installation
 
@@ -72,7 +73,7 @@ The processed data will be made publicly available when the paper is published, 
 
 ## Reproducing the paper
 
-Run all six encoders (ResNet and PointNet, each trained on ²⁰Mg, trained on ¹⁶O, or random) as one Slurm array job:
+Run all nine encoders (ResNet, shallow CNN and PointNet, each trained on ²⁰Mg, trained on ¹⁶O, or random) as one Slurm array job:
 
 ```bash
 DATA_DIR=/path/to/data OUT=runs/study sbatch slurm/run_study.sh
@@ -81,7 +82,7 @@ DATA_DIR=/path/to/data OUT=runs/study sbatch slurm/run_study.sh
 Or run them one at a time:
 
 ```bash
-for arch in resnet pointnet; do
+for arch in resnet shallow_cnn pointnet; do
   for source in Mg20-2 O16-2 random; do
     python scripts/run_study.py --arch $arch --source $source --data-root $DATA_DIR --out runs/study \
         --save-embeddings O16-3 Mg21-3
@@ -103,10 +104,10 @@ python scripts/plot_pca.py runs/study --eval Mg21-3 --fold 3 --out fig6.pdf
 * At most 200 epochs, with early stopping after 30 epochs without improvement. The checkpoint with the lowest validation loss is kept.
 * A weighted training sampler.
 * Initial learning rate 5 × 10⁻⁴, except 5 × 10⁻⁶ for the PointNet-style encoder trained on ²⁰Mg.
-* ResNet14 only: gradient clipping at norm 1.0, and a random translation of each training event by up to 0.9 mm per axis.
+* ResNet14 and shallow CNN only: gradient clipping at norm 1.0, and a random translation of each training event by up to 0.9 mm per axis.
 * Fold *i* uses split seed 28 and training seed 28 + *i*.
 
-On one GPU, the ²⁰Mg-trained ResNet14 takes about 7 hours and the ²⁰Mg-trained PointNet-style encoder about 2 hours. The other four encoders take 10–45 minutes each.
+On one GPU, the ²⁰Mg-trained ResNet14 takes about 7 hours, and the ²⁰Mg-trained shallow CNN and PointNet-style encoder about 2 hours each. The other six encoders take 10–45 minutes each.
 
 ### Notes
 
