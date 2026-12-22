@@ -1,6 +1,6 @@
 # sparse-tpc-embeddings
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23889819.svg)](https://doi.org/10.5281/zenodo.23889819)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25542884.svg)](https://doi.org/10.5281/zenodo.25542884)
 
 Sparse ResNet and PointNet-style encoders for time projection chamber (TPC) events, built on [Minkowski Engine](https://github.com/NVIDIA/MinkowskiEngine) sparse tensors, with the probes used to test whether their embeddings carry over across tasks, experiments and detectors. This is the code for:
 
@@ -141,7 +141,7 @@ The five-fold training and probing pipelines were written by Liam Sieland and re
 
 ## Citation
 
-If you use this code, please cite the paper. The code itself is archived on Zenodo as [doi:10.5281/zenodo.23889819](https://doi.org/10.5281/zenodo.23889819).
+If you use this code, please cite the paper. The version used for the paper (v2.1.0) is archived on Zenodo as [doi:10.5281/zenodo.25542884](https://doi.org/10.5281/zenodo.25542884).
 
 ```bibtex
 @article{wheeler2026architecture,
