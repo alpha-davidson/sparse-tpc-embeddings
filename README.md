@@ -19,7 +19,7 @@ git checkout v1.0.0
 Each encoder maps a variable-length TPC event (hit positions and charges) to a 512-dimensional embedding:
 
 * **ResNet14**: a sparse convolutional ResNet over a 0.05 mm voxel grid.
-* **Shallow CNN**: three strided sparse convolutions over the same voxel grid.
+* **Shallow CNN**: three strided sparse convolutions over a 1 mm voxel grid.
 * **PointNet-style encoder**: a shared per-point MLP followed by global max pooling, implemented with Minkowski Engine sparse tensors so events keep their variable length.
 
 Each architecture is either trained on a simple source task (²⁰Mg proton vs. alpha, or ¹⁶O 0–2 vs. 3–5 tracks) or left randomly initialized. It is then frozen, and linear and RBF support vector machines (SVMs) are trained on its embeddings for downstream tasks. These tasks fall into three groups: within the same experiment (Table 3), in another experiment on the same detector (Table 4), and on the other detector (Table 5). Every encoder is trained five times with five-fold cross-validation, and every probe uses the same five folds of its evaluation dataset, so all encoders are tested on the same events for a given task.

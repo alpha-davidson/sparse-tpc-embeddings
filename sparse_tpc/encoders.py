@@ -3,8 +3,11 @@
 ResNet14 sees a sparse voxel grid: hit positions quantized with a 0.05 mm
 voxel (GADGET II drift measured from the event's first hit), carrying the
 scaled positions and scaled log charge as features. During training, each
-event is shifted by a random translation of up to 0.9 mm per axis. The shallow
-CNN uses the same input.
+event is shifted by a random translation of up to 0.9 mm per axis.
+
+The shallow CNN gets the same input on a 1 mm grid. Its three convolutions
+span only 15 voxels, so on the 0.05 mm grid they would never reach from one
+hit to the next.
 
 The PointNet-style encoder sees the scaled positions directly as continuous
 coordinates of a tensor field, with the same four features.
@@ -19,7 +22,7 @@ from .pointnet import MinkowskiPointNet
 from .resnet import ResNet14
 from .shallow_cnn import ShallowCNN
 
-VOXEL_SIZE = 0.05
+VOXEL_SIZE = {"resnet": 0.05, "shallow_cnn": 1.0}  # mm
 
 
 class EventEncoder:
@@ -45,9 +48,10 @@ class EventEncoder:
             return feats[:, :3].copy(), feats
         if augment and self.translation_range > 0:
             xyz = xyz + np.random.uniform(-self.translation_range, self.translation_range, size=(1, 3))
-        coords = np.floor(xyz / VOXEL_SIZE).astype(np.int32)
+        voxel = VOXEL_SIZE[self.arch]
+        coords = np.floor(xyz / voxel).astype(np.int32)
         if detector == "gadget":
-            coords[:, 2] = np.floor((xyz[:, 2] - xyz[:, 2].min()) / VOXEL_SIZE).astype(np.int32)
+            coords[:, 2] = np.floor((xyz[:, 2] - xyz[:, 2].min()) / voxel).astype(np.int32)
         return coords, scale_points(xyz, charge, scaling, detector)
 
     def to_input(self, coords, feats):

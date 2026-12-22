@@ -1,9 +1,8 @@
 """Shallow sparse CNN encoder.
 
 Three strided convolutions followed by global max pooling. It has the same
-voxel input, weight initialization and 512-dimensional embedding as ResNet14,
-but no residual blocks or dropout, and it downsamples each axis by 8
-instead of 192.
+weight initialization and 512-dimensional embedding as ResNet14, but no
+residual blocks or dropout, and it downsamples each axis by 8 instead of 192.
 """
 
 import torch.nn as nn
