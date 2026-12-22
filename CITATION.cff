@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the paper below."
 title: "sparse-tpc-embeddings: sparse ResNet and PointNet-style embeddings of TPC data"
 type: software
-version: 2.0.0
-doi: 10.5281/zenodo.23889819
+version: 2.1.0
+doi: 10.5281/zenodo.25542884
 license: MIT
 repository-code: "https://github.com/alpha-davidson/sparse-tpc-embeddings"
 keywords:
