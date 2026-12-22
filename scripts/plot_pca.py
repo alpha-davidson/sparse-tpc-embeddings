@@ -1,7 +1,7 @@
 """PCA views of the embeddings (Figs. 5 and 6).
 
-Draws a 2 x 2 grid comparing random and 16O-trained ResNet and PointNet-style
-encoders on one evaluation task, using the embeddings saved by
+Draws a 3 x 2 grid comparing random and 16O-trained ResNet, shallow CNN and
+PointNet-style encoders on one evaluation task, using the embeddings saved by
 ``run_study.py --save-embeddings O16-3 Mg21-3``. The paper shows the O16-3 task from fold 4
 (Fig. 5) and the Mg21-3 task from fold 3 (Fig. 6).
 
@@ -27,6 +27,8 @@ COLORS = ["#0072B2", "#D55E00", "#009E73"]
 PANELS = [
     ("resnet", "random", "Random ResNet"),
     ("resnet", "O16-2", r"$^{16}$O-trained ResNet"),
+    ("shallow_cnn", "random", "Random shallow CNN"),
+    ("shallow_cnn", "O16-2", r"$^{16}$O-trained shallow CNN"),
     ("pointnet", "random", "Random PointNet"),
     ("pointnet", "O16-2", r"$^{16}$O-trained PointNet"),
 ]
@@ -51,11 +53,11 @@ def main():
     args = p.parse_args()
 
     class_names = TASKS[args.eval].class_names
-    fig = plt.figure(figsize=(9.0, 8.2))
+    fig = plt.figure(figsize=(9.0, 12.3))
     for i, (arch, source, title) in enumerate(PANELS):
         path = Path(args.root, arch, source, "embeddings", f"{args.eval}_fold{args.fold}.npz")
         X, y = project(path, not args.no_standardize, args.dims)
-        ax = fig.add_subplot(2, 2, i + 1, projection="3d" if args.dims == 3 else None)
+        ax = fig.add_subplot(3, 2, i + 1, projection="3d" if args.dims == 3 else None)
         # Draw the largest class first so smaller classes stay visible.
         for label in np.argsort(np.bincount(y))[::-1]:
             pts = X[y == label].T

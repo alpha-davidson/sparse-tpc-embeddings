@@ -1,4 +1,4 @@
-"""Shallow sparse CNN, used to check how much the results depend on ResNet14.
+"""Shallow sparse CNN encoder.
 
 Three strided convolutions followed by global max pooling. It has the same
 voxel input, weight initialization and 512-dimensional embedding as ResNet14,
