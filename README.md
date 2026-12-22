@@ -20,6 +20,7 @@ Each encoder maps a variable-length TPC event (hit positions and charges) to a 5
 
 * **ResNet14**: a sparse convolutional ResNet over a 0.05 mm voxel grid.
 * **PointNet-style encoder**: a shared per-point MLP followed by global max pooling, implemented with Minkowski Engine sparse tensors so events keep their variable length.
+* **Shallow CNN**: three strided sparse convolutions on the same voxel grid, used as a check on ResNet14.
 
 Each architecture is either trained on a simple source task (²⁰Mg proton vs. alpha, or ¹⁶O 0–2 vs. 3–5 tracks) or left randomly initialized. It is then frozen, and linear and RBF support vector machines (SVMs) are trained on its embeddings for downstream tasks. These tasks fall into three groups: within the same experiment (Table 3), in another experiment on the same detector (Table 4), and on the other detector (Table 5). Every encoder is trained five times with five-fold cross-validation, and every probe uses the same five folds of its evaluation dataset, so all encoders are tested on the same events for a given task.
 
@@ -29,6 +30,7 @@ Each architecture is either trained on a simple source task (²⁰Mg proton vs. 
 | --- | --- | --- |
 | `sparse_tpc/datasets.py` | Tasks and labels, five-fold splits, input scaling | §III.1, Table 2 |
 | `sparse_tpc/resnet.py`, `sparse_tpc/pointnet.py` | The two encoders | §III.2, Figs. 3–4 |
+| `sparse_tpc/shallow_cnn.py` | The shallow CNN used as a check on ResNet14 | |
 | `sparse_tpc/encoders.py` | Turns events into network inputs for each architecture | §III.2 |
 | `sparse_tpc/training.py` | Source-task training | Appendix A, Table 6 |
 | `sparse_tpc/probes.py` | Embedding extraction, linear and RBF SVM probes, naive baseline | §III.3 |
@@ -86,6 +88,14 @@ for arch in resnet pointnet; do
     python scripts/run_study.py --arch $arch --source $source --data-root $DATA_DIR --out runs/study \
         --save-embeddings O16-3 Mg21-3
   done
+done
+```
+
+Run the shallow CNN check the same way (it is not part of the array job):
+
+```bash
+for source in O16-2 random; do
+  python scripts/run_study.py --arch shallow_cnn --source $source --data-root $DATA_DIR --out runs/study
 done
 ```
 

@@ -1,9 +1,10 @@
-"""Turn events into network inputs for the two encoder architectures.
+"""Turn events into network inputs for each encoder architecture.
 
 ResNet14 sees a sparse voxel grid: hit positions quantized with a 0.05 mm
 voxel (GADGET II drift measured from the event's first hit), carrying the
 scaled positions and scaled log charge as features. During training, each
-event is shifted by a random translation of up to 0.9 mm per axis.
+event is shifted by a random translation of up to 0.9 mm per axis. The shallow
+CNN uses the same input.
 
 The PointNet-style encoder sees the scaled positions directly as continuous
 coordinates of a tensor field, with the same four features.
@@ -16,6 +17,7 @@ import MinkowskiEngine as ME
 from .datasets import scale_points
 from .pointnet import MinkowskiPointNet
 from .resnet import ResNet14
+from .shallow_cnn import ShallowCNN
 
 VOXEL_SIZE = 0.05
 
@@ -24,12 +26,14 @@ class EventEncoder:
     """Featurize, batch and run one architecture."""
 
     def __init__(self, arch, num_classes, device, translation_range=0.9):
-        assert arch in ("resnet", "pointnet")
+        assert arch in ("resnet", "pointnet", "shallow_cnn")
         self.arch = arch
         self.device = device
         self.translation_range = translation_range
         if arch == "resnet":
             self.net = ResNet14(in_channels=4, out_channels=num_classes, D=3)
+        elif arch == "shallow_cnn":
+            self.net = ShallowCNN(in_channels=4, out_channels=num_classes)
         else:
             self.net = MinkowskiPointNet(in_channels=4, out_channels=num_classes, dimension=3)
         self.net.to(device)

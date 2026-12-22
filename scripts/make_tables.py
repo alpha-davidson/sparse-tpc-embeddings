@@ -103,7 +103,7 @@ def main():
             paper = PAPER.get((evaluation, "naive")) if args.compare else None
             print(row("Naive baseline", naive_src, evaluation, paper, naive))
             for src, label in (("random", "Random"), (source, f"{source}-trained")):
-                for arch, name in (("resnet", "ResNet"), ("pointnet", "PointNet")):
+                for arch, name in (("resnet", "ResNet"), ("pointnet", "PointNet"), ("shallow_cnn", "Shallow CNN")):
                     paper = PAPER.get((evaluation, src, arch)) if args.compare else None
                     print(row(f"{label} {name}", runs.get((arch, src)), evaluation, paper))
 
